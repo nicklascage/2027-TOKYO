@@ -4,17 +4,159 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>2027 東京豬豬冬日自由行 🇯🇵</title>
-  <!-- Apple 專屬桌面圖示設定 -->
-  <link rel="apple-touch-icon" href="https://placehold.co/180x180/FFD1DC/332C27?text=🐷">
+  <!-- Chrome 分頁與 Chrome 書籤自訂圖示 (SVG Data URI) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⛩️</text></svg>">
+  <!-- Apple / iOS 桌面與書籤圖示設定 -->
+  <link rel="apple-touch-icon" href="https://placehold.co/180x180/FFD1DC/332C27?text=⛩️">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts - Zen Maru Gothic -->
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
   <!-- HTML5 QR Code Scanner CDN -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- Firebase SDK Modules -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 👇 請在下方替換成您的專屬 firebaseConfig 金鑰 👇
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tokyo-trip-2027';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' 
+      ? JSON.parse(__firebase_config) 
+   // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyA0Qiu-9Amf_hVDxVVpR23bBpopyuLAM1A",
+  authDomain: "tokyo-trip-2027-d3f08.firebaseapp.com",
+  projectId: "tokyo-trip-2027-d3f08",
+  storageBucket: "tokyo-trip-2027-d3f08.firebasestorage.app",
+  messagingSenderId: "450198128322",
+  appId: "1:450198128322:web:fd25852d1478f3924d5d5b"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+    // 👆 請在上方替換成您的專屬 firebaseConfig 金鑰 👆
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+
+    // 登入驗證
+    async function initAuth() {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (e) {
+        console.warn("Auth error, falling back to local sync:", e);
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        listenToTaxRefunds();
+        listenToDayMemos();
+      }
+    });
+
+    initAuth();
+
+    // 雲端公開資料庫路徑 (所有使用者共用)
+    const getTaxCollection = () => collection(db, 'artifacts', appId, 'public', 'data', 'tax_refunds');
+    const getMemoCollection = () => collection(db, 'artifacts', appId, 'public', 'data', 'daily_memos');
+
+    // 即時監聽雲端退稅紀錄
+    function listenToTaxRefunds() {
+      onSnapshot(getTaxCollection(), (snapshot) => {
+        window.taxRefundList = [];
+        snapshot.forEach((docSnap) => {
+          window.taxRefundList.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        // 按時間倒序排序
+        window.taxRefundList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        localStorage.setItem('tokyo_tax_refunds', JSON.stringify(window.taxRefundList));
+        if (typeof window.renderTaxRefundList === 'function') {
+          window.renderTaxRefundList();
+        }
+      }, (error) => {
+        console.error("Firestore sync error:", error);
+      });
+    }
+
+    // 即時監聽雲端每日備忘錄
+    function listenToDayMemos() {
+      onSnapshot(getMemoCollection(), (snapshot) => {
+        const cloudMemos = {};
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          const day = data.dayNum;
+          if (!cloudMemos[day]) cloudMemos[day] = [];
+          cloudMemos[day].push({ id: docSnap.id, ...data });
+        });
+        // 按建立時間排序
+        Object.keys(cloudMemos).forEach(day => {
+          cloudMemos[day].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        });
+        window.customMemos = cloudMemos;
+        localStorage.setItem('tokyo_trip_memos', JSON.stringify(window.customMemos));
+        if (typeof window.renderDayMemos === 'function' && typeof window.currentActiveDay !== 'undefined') {
+          window.renderDayMemos(window.currentActiveDay);
+        }
+      }, (error) => {
+        console.error("Firestore memo sync error:", error);
+      });
+    }
+
+    // 全域寫入雲端函式 (退稅)
+    window.cloudSaveTaxItem = async function(newItem) {
+      if (!auth.currentUser) return;
+      const docRef = doc(getTaxCollection(), newItem.id.toString());
+      await setDoc(docRef, { ...newItem, createdAt: Date.now() });
+    };
+
+    window.cloudUpdateTaxStatus = async function(id, field, value) {
+      if (!auth.currentUser) return;
+      const docRef = doc(getTaxCollection(), id.toString());
+      const item = window.taxRefundList.find(t => t.id.toString() === id.toString());
+      if (item) {
+        item[field] = value;
+        await setDoc(docRef, item, { merge: true });
+      }
+    };
+
+    window.cloudDeleteTaxItem = async function(id) {
+      if (!auth.currentUser) return;
+      const docRef = doc(getTaxCollection(), id.toString());
+      await deleteDoc(docRef);
+    };
+
+    // 全域寫入雲端函式 (每日備忘錄)
+    window.cloudSaveMemoItem = async function(dayNum, memoItem) {
+      if (!auth.currentUser) return;
+      const docRef = doc(getMemoCollection(), memoItem.id.toString());
+      await setDoc(docRef, { ...memoItem, dayNum: dayNum, createdAt: Date.now() });
+    };
+
+    window.cloudDeleteMemoItem = async function(memoId) {
+      if (!auth.currentUser) return;
+      const docRef = doc(getMemoCollection(), memoId.toString());
+      await deleteDoc(docRef);
+    };
+  </script>
   <style>
     :root {
-      /* 純色奶油黃背景 */
+      /* 純色背景 */
       --bg-color: #F8F4FF;
       --border-main: #332C27;
       --card-white: #FFFFFF;
@@ -138,7 +280,7 @@
       </h1>
     </header>
 
-    <!-- 頂部導覽列 (共 9 個快捷按鈕，統一為一致極淺藍色) -->
+    <!-- 頂部導覽列 -->
     <nav class="mb-4">
       <div class="flex gap-2 overflow-x-auto no-scrollbar py-1 px-1">
         <button onclick="switchTab('home')" id="btn-home" class="nav-tab-btn maka-btn bg-gradient-to-b from-[#FFC2CD] to-[#FFAAA5] px-4 py-2 font-bold text-sm whitespace-nowrap text-[#332C27]">首頁</button>
@@ -213,7 +355,7 @@
           </div>
         </div>
 
-        <!-- 🗺️ 每日行程摘要 (從上至下，點擊可跳轉至當日行程) -->
+        <!-- 🗺️ 每日行程摘要 -->
         <div class="maka-card bg-white p-4 space-y-3">
           <h3 class="font-black text-base flex items-center gap-2 border-b-2 border-[#332C27] pb-2 text-[#332C27]">
             <span>🗺️</span> 每日行程摘要
@@ -362,12 +504,11 @@
           <!-- JS 動態繪製 -->
         </div>
 
-        <!-- 當日個人備忘錄輸入區（位在最下方） -->
+        <!-- 當日個人備忘錄輸入區 -->
         <div class="maka-card bg-white p-4 space-y-2 overflow-hidden">
           <h4 class="font-black text-sm flex items-center gap-1 text-[#332C27]">
-            <span>📝</span> 今日個人備忘錄 / 提醒標籤
+            <span>📝</span> 今日個人備忘錄 / 提醒標籤（多人即時同步）
           </h4>
-          <!-- 輸入框與按鈕分為上下兩行 -->
           <div class="space-y-2 pt-1 w-full">
             <input type="text" id="memo-input" placeholder="+ 新增今日備忘/提醒 (例: 敘敘苑燒肉)" class="w-full font-bold border-2 border-[#332C27] rounded-xl p-2 bg-[#FDF8EC] focus:outline-none focus:bg-white text-base">
             <button onclick="addCurrentDayMemo()" class="w-full maka-btn bg-[#FDE875] py-2 font-black text-xs flex items-center justify-center gap-1 active:scale-98">
@@ -389,7 +530,6 @@
           </h3>
           <p class="text-xs text-gray-500">點擊下方按鈕可直接開啟或下載東京地下鐵官方繁體中文高清 PDF 路線圖（支援放大與離線檢視）：</p>
 
-          <!-- 官方高清 PDF 按鈕 -->
           <button onclick="openExternalUrl('https://www.tokyometro.jp/station/pdf/202305/202305_number_tcn.pdf')" class="w-full maka-btn bg-[#FDE875] p-3 text-center font-bold text-sm hover:opacity-90 text-[#332C27]">
             📄 開啟東京地鐵官方高清路線圖 (PDF)
           </button>
@@ -406,7 +546,6 @@
           </div>
           
           <div class="bg-white p-3 rounded-xl border-2 border-[#332C27] space-y-2 relative">
-            <!-- 雙向切換按鈕 -->
             <button onclick="toggleDirection()" class="maka-btn bg-[#FFD1DC] hover:bg-[#FFAAA5] p-2 text-xs font-black absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#332C27] shadow-md z-10 flex items-center justify-center gap-1 active:scale-95 transition-transform">
               <span id="swap-icon" class="text-sm">🔄</span>
             </button>
@@ -422,7 +561,6 @@
             </div>
           </div>
 
-          <!-- 營業稅 10% 快速按鈕 -->
           <div class="grid grid-cols-2 gap-2 mt-3">
             <button onclick="applyTax(1.1)" class="maka-btn bg-[#B5EAD7] hover:bg-[#9fe2cb] py-2 px-3 font-bold text-xs text-[#332C27] flex items-center justify-center gap-1">
               <span>🏷️</span> 加入營業稅 10% (+10%)
@@ -433,7 +571,6 @@
           </div>
         </div>
 
-        <!-- 按鍵 -->
         <div class="grid grid-cols-3 gap-2">
           <button onclick="appendNum('1')" class="maka-btn p-3 font-black text-lg bg-white">1</button>
           <button onclick="appendNum('2')" class="maka-btn p-3 font-black text-lg bg-white">2</button>
@@ -452,7 +589,6 @@
 
       <!-- 4.5. 記帳功能 (Expense Tracker) -->
       <section id="tab-expense" class="tab-content space-y-4">
-        <!-- 總計卡片 -->
         <div class="maka-card bg-[#B5EAD7] p-4 text-center space-y-1">
           <h3 class="font-black text-sm text-[#332C27] flex items-center justify-center gap-1">
             <span>🛍️</span> 旅程消費總計
@@ -465,13 +601,11 @@
           </div>
         </div>
 
-        <!-- 記帳輸入卡片 -->
         <div class="maka-card bg-white p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="font-black text-sm flex items-center gap-1">
               <span>✍️</span> 新增日幣消費
             </h4>
-            <!-- 分類選擇 -->
             <select id="expense-category" class="text-xs font-bold border-2 border-[#332C27] rounded-lg p-1 bg-[#FFF2D6] text-[#332C27]">
               <option value="🛍️ 購物">🛍️ 購物</option>
               <option value="🍱 餐飲">🍱 餐飲</option>
@@ -482,14 +616,11 @@
             </select>
           </div>
 
-          <!-- 商品名稱與金額顯示區 -->
           <div class="space-y-2">
             <input type="text" id="expense-name" placeholder="輸入商品或項目名稱 (選填，例：極上和牛)" class="w-full font-bold border-2 border-[#332C27] rounded-xl p-2.5 bg-[#FDF8EC] focus:outline-none focus:bg-white text-base">
             
-            <!-- 含稅/不含稅 切換按鈕與金額顯示 -->
             <div class="bg-[#FFF2D6] p-3 rounded-xl border-2 border-[#332C27] space-y-2">
               <div class="flex justify-between items-center">
-                <!-- 含稅/不含稅切換 Toggle -->
                 <div class="flex items-center gap-1">
                   <button type="button" onclick="setExpenseTaxMode(false)" id="tax-mode-excl" class="maka-btn px-2.5 py-1 text-[11px] font-black bg-white border-2 border-[#332C27]">
                     未稅
@@ -513,7 +644,6 @@
             </div>
           </div>
 
-          <!-- 計算機按鍵快速記帳 -->
           <div class="grid grid-cols-3 gap-2 pt-1">
             <button onclick="appendExpenseNum('1')" class="maka-btn p-2.5 font-black text-base bg-white">1</button>
             <button onclick="appendExpenseNum('2')" class="maka-btn p-2.5 font-black text-base bg-white">2</button>
@@ -529,13 +659,11 @@
             <button onclick="deleteExpenseNum()" class="maka-btn p-2.5 font-black text-xs bg-orange-200">⌫ 刪除</button>
           </div>
 
-          <!-- 快速確定加入 -->
           <button onclick="addExpenseRecord()" class="w-full maka-btn bg-[#FDE875] py-2.5 font-black text-sm flex items-center justify-center gap-1 active:scale-98">
             <span>➕</span> 儲存此筆消費記錄
           </button>
         </div>
 
-        <!-- 消費明細列表 -->
         <div class="maka-card bg-white p-4 space-y-3">
           <div class="flex items-center justify-between border-b-2 border-[#332C27] pb-2">
             <h4 class="font-black text-sm flex items-center gap-1">
@@ -547,7 +675,6 @@
           </div>
 
           <div id="expense-list" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar">
-            <!-- 動態渲染記帳明細 -->
             <p class="text-xs text-gray-400 text-center py-4 font-bold">尚無消費紀錄，快來記下第一筆開銷吧！</p>
           </div>
         </div>
@@ -1304,12 +1431,12 @@
     };
 
     // 儲存當前選中的天數 (預設 D1)
-    let currentActiveDay = 1;
+    window.currentActiveDay = 1;
 
-    // 自訂備忘錄資料結構 (預設讀取 localStorage，若無則空物件)
-    let customMemos = JSON.parse(localStorage.getItem('tokyo_trip_memos') || '{}');
+    // 自訂備忘錄資料結構 (預設讀取 localStorage 作為離線備援)
+    window.customMemos = JSON.parse(localStorage.getItem('tokyo_trip_memos') || '{}');
 
-    // 切換導覽頁籤 (Home, Itinerary, Metro, Calc, Expense, Hotel, TaxRefund)
+    // 切換導覽頁籤
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-tab-btn').forEach(el => {
@@ -1336,7 +1463,7 @@
 
     // 切換每日行程 (DAY 1 - DAY 9)
     function showDay(dayNum) {
-      currentActiveDay = dayNum;
+      window.currentActiveDay = dayNum;
 
       document.querySelectorAll('.day-select-btn').forEach(btn => {
         btn.classList.remove('bg-[#FDE875]');
@@ -1380,43 +1507,51 @@
       }
 
       // 渲染當日的個人備忘錄標籤
-      renderDayMemos(dayNum);
+      window.renderDayMemos(dayNum);
     }
 
-    // --- 個人備忘錄功能 ---
+    // --- 個人備忘錄功能 (雲端同步 + 本地備援) ---
     function addCurrentDayMemo() {
       const inputEl = document.getElementById('memo-input');
       const text = inputEl.value.trim();
       if (!text) return;
 
-      if (!customMemos[currentActiveDay]) {
-        customMemos[currentActiveDay] = [];
+      const day = window.currentActiveDay;
+      if (!window.customMemos[day]) {
+        window.customMemos[day] = [];
       }
 
       const newMemo = {
-        id: Date.now(),
+        id: Date.now().toString(),
         text: text
       };
 
-      customMemos[currentActiveDay].push(newMemo);
-      localStorage.setItem('tokyo_trip_memos', JSON.stringify(customMemos));
+      if (window.cloudSaveMemoItem) {
+        window.cloudSaveMemoItem(day, newMemo);
+      }
+
+      window.customMemos[day].push(newMemo);
+      localStorage.setItem('tokyo_trip_memos', JSON.stringify(window.customMemos));
 
       inputEl.value = '';
-      renderDayMemos(currentActiveDay);
+      window.renderDayMemos(day);
     }
 
     function deleteMemo(dayNum, memoId) {
-      if (!customMemos[dayNum]) return;
-      customMemos[dayNum] = customMemos[dayNum].filter(m => m.id !== memoId);
-      localStorage.setItem('tokyo_trip_memos', JSON.stringify(customMemos));
-      renderDayMemos(dayNum);
+      if (!window.customMemos[dayNum]) return;
+      if (window.cloudDeleteMemoItem) {
+        window.cloudDeleteMemoItem(memoId);
+      }
+      window.customMemos[dayNum] = window.customMemos[dayNum].filter(m => m.id.toString() !== memoId.toString());
+      localStorage.setItem('tokyo_trip_memos', JSON.stringify(window.customMemos));
+      window.renderDayMemos(dayNum);
     }
 
-    function renderDayMemos(dayNum) {
+    window.renderDayMemos = function(dayNum) {
       const container = document.getElementById('memo-tags-container');
       if (!container) return;
 
-      const list = customMemos[dayNum] || [];
+      const list = window.customMemos[dayNum] || [];
       if (list.length === 0) {
         container.innerHTML = `<span class="text-[11px] text-gray-400 font-bold">尚無備忘標籤</span>`;
         return;
@@ -1433,12 +1568,12 @@
             <button onclick="openExternalUrl('${mapsUrl}')" class="maka-btn bg-white text-[10px] px-1.5 py-0.5 rounded-md hover:bg-yellow-100 flex items-center gap-0.5 text-[#332C27] border border-[#332C27]">
               🗺️ 地圖
             </button>
-            <button onclick="deleteMemo(${dayNum}, ${memo.id})" class="text-xs font-black text-rose-600 hover:opacity-80 ml-0.5">✕</button>
+            <button onclick="deleteMemo(${dayNum}, '${memo.id}')" class="text-xs font-black text-rose-600 hover:opacity-80 ml-0.5">✕</button>
           </span>
         `;
         container.innerHTML += tagHtml;
       });
-    }
+    };
 
     // 打開 Modal 彈窗
     function openSpotModal(dayNum, spotIdx) {
@@ -1697,7 +1832,7 @@
 
     // --- 退稅功能與清單管理 ---
     let html5QrCodeScanner = null;
-    let taxRefundList = JSON.parse(localStorage.getItem('tokyo_tax_refunds') || '[]');
+    window.taxRefundList = JSON.parse(localStorage.getItem('tokyo_tax_refunds') || '[]');
 
     function startQrScan() {
       document.getElementById('qr-modal').classList.remove('hidden');
@@ -1764,7 +1899,7 @@
       }
 
       const newItem = {
-        id: Date.now(),
+        id: Date.now().toString(),
         name: name,
         amount: amount,
         platform: platform,
@@ -1773,38 +1908,49 @@
         date: new Date().toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })
       };
 
-      taxRefundList.unshift(newItem);
-      localStorage.setItem('tokyo_tax_refunds', JSON.stringify(taxRefundList));
+      // 嘗試雲端儲存，備援至 LocalStorage
+      if (window.cloudSaveTaxItem) {
+        window.cloudSaveTaxItem(newItem);
+      }
+      window.taxRefundList.unshift(newItem);
+      localStorage.setItem('tokyo_tax_refunds', JSON.stringify(window.taxRefundList));
       closeAddTaxModal();
-      renderTaxRefundList();
+      window.renderTaxRefundList();
     }
 
     function toggleTaxStatus(id, field) {
-      const item = taxRefundList.find(t => t.id === id);
+      const item = window.taxRefundList.find(t => t.id.toString() === id.toString());
       if (item) {
-        item[field] = !item[field];
-        localStorage.setItem('tokyo_tax_refunds', JSON.stringify(taxRefundList));
-        renderTaxRefundList();
+        const newValue = !item[field];
+        item[field] = newValue;
+        if (window.cloudUpdateTaxStatus) {
+          window.cloudUpdateTaxStatus(id, field, newValue);
+        }
+        localStorage.setItem('tokyo_tax_refunds', JSON.stringify(window.taxRefundList));
+        window.renderTaxRefundList();
       }
     }
 
     function deleteTaxItem(id) {
-      taxRefundList = taxRefundList.filter(t => t.id !== id);
-      localStorage.setItem('tokyo_tax_refunds', JSON.stringify(taxRefundList));
-      renderTaxRefundList();
+      if (window.cloudDeleteTaxItem) {
+        window.cloudDeleteTaxItem(id);
+      }
+      window.taxRefundList = window.taxRefundList.filter(t => t.id.toString() !== id.toString());
+      localStorage.setItem('tokyo_tax_refunds', JSON.stringify(window.taxRefundList));
+      window.renderTaxRefundList();
     }
 
-    function renderTaxRefundList() {
+    window.renderTaxRefundList = function() {
       const container = document.getElementById('tax-list-container');
       if (!container) return;
 
-      if (taxRefundList.length === 0) {
-        container.innerHTML = `<p class="text-xs text-gray-400 text-center py-4 font-bold">尚無退稅紀錄，點擊右上角「➕ 新增」開始紀錄吧！</p>`;
+      if (!window.taxRefundList || window.taxRefundList.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-400 text-center py-4 font-bold">尚無退稅紀錄，點擊右上角「➕ 新增退稅」開始紀錄吧！</p>`;
         return;
       }
 
       container.innerHTML = '';
-      taxRefundList.forEach(item => {
+      window.taxRefundList.forEach(item => {
         const html = `
           <div class="p-3 bg-[#FDF8EC] rounded-xl border-2 border-[#332C27] space-y-2 text-xs">
             <div class="flex items-center justify-between">
@@ -1814,18 +1960,18 @@
               </div>
               <div class="flex items-center gap-2">
                 <span class="font-black text-base text-rose-600">¥ ${item.amount.toLocaleString()}</span>
-                <button onclick="deleteTaxItem(${item.id})" class="text-rose-500 font-black text-sm hover:opacity-75">✕</button>
+                <button onclick="deleteTaxItem('${item.id}')" class="text-rose-500 font-black text-sm hover:opacity-75">✕</button>
               </div>
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-gray-200 text-[11px]">
               <span class="text-gray-400 font-bold">📅 ${item.date}</span>
               <div class="flex items-center gap-3">
                 <label class="flex items-center gap-1 cursor-pointer font-bold select-none">
-                  <input type="checkbox" ${item.isRegistered ? 'checked' : ''} onchange="toggleTaxStatus(${item.id}, 'isRegistered')" class="w-4 h-4 accent-amber-500 rounded">
+                  <input type="checkbox" ${item.isRegistered ? 'checked' : ''} onchange="toggleTaxStatus('${item.id}', 'isRegistered')" class="w-4 h-4 accent-amber-500 rounded">
                   <span class="${item.isRegistered ? 'text-amber-700 font-black' : 'text-gray-500'}">已登錄</span>
                 </label>
                 <label class="flex items-center gap-1 cursor-pointer font-bold select-none">
-                  <input type="checkbox" ${item.isCompleted ? 'checked' : ''} onchange="toggleTaxStatus(${item.id}, 'isCompleted')" class="w-4 h-4 accent-emerald-500 rounded">
+                  <input type="checkbox" ${item.isCompleted ? 'checked' : ''} onchange="toggleTaxStatus('${item.id}', 'isCompleted')" class="w-4 h-4 accent-emerald-500 rounded">
                   <span class="${item.isCompleted ? 'text-emerald-700 font-black' : 'text-gray-500'}">已退稅</span>
                 </label>
               </div>
@@ -1834,7 +1980,7 @@
         `;
         container.innerHTML += html;
       });
-    }
+    };
 
     // 頁面初次載入初始化
     window.onload = function() {
@@ -1842,7 +1988,7 @@
       calculateRate();
       updateExpenseDisplay();
       renderExpenses();
-      renderTaxRefundList();
+      window.renderTaxRefundList();
     };
   </script>
 </body>
