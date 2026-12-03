@@ -17,35 +17,58 @@
   <!-- Google Sheets 雲端同步引擎 -->
   <script>
     const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbwp9nbpfvxrPe0gL1oX4-XWf0Mc-SowkF0dzWXgqATEqEhCCGWepiSGnuMR8qH_ahIzfg/exec";
+    let isSavingToCloud = false;
+    let lastSaveTimestamp = 0;
 
-    // 從 Google 試算表讀取最新雲端資料
+    // 從 Google 試算表讀取最新雲端資料（僅同步退稅與備忘錄，記帳保持個人獨立）
     window.syncFromGoogleSheets = async function() {
+      // 若正在寫入或剛寫入 5 秒內，暫停讀取以免舊資料覆蓋剛打的內容
+      if (isSavingToCloud || (Date.now() - lastSaveTimestamp < 5000)) return;
+
       const statusEl = document.getElementById('sync-status-badge');
       try {
         const res = await fetch(GOOGLE_SHEETS_API_URL + '?t=' + Date.now());
         const data = await res.json();
+        
+        // 再次確認讀取期間沒有發生新的寫入動作
+        if (isSavingToCloud || (Date.now() - lastSaveTimestamp < 5000)) return;
+
         if (data) {
+          let hasLocalDataButCloudEmpty = false;
+
           if (Array.isArray(data.taxRefunds)) {
-            window.taxRefundList = data.taxRefunds;
-            localStorage.setItem('tokyo_tax_refunds', JSON.stringify(window.taxRefundList));
-            if (typeof window.renderTaxRefundList === 'function') {
-              window.renderTaxRefundList();
+            if (data.taxRefunds.length === 0 && window.taxRefundList && window.taxRefundList.length > 0) {
+              hasLocalDataButCloudEmpty = true;
+            } else {
+              window.taxRefundList = data.taxRefunds;
+              localStorage.setItem('tokyo_tax_refunds', JSON.stringify(window.taxRefundList));
+              if (typeof window.renderTaxRefundList === 'function') {
+                window.renderTaxRefundList();
+              }
             }
           }
+
           if (data.memos && typeof data.memos === 'object') {
-            window.customMemos = data.memos;
-            localStorage.setItem('tokyo_trip_memos', JSON.stringify(window.customMemos));
-            if (typeof window.renderDayMemos === 'function' && typeof window.currentActiveDay !== 'undefined') {
-              window.renderDayMemos(window.currentActiveDay);
+            const cloudMemoCount = Object.values(data.memos).flat().length;
+            const localMemoCount = window.customMemos ? Object.values(window.customMemos).flat().length : 0;
+
+            if (cloudMemoCount === 0 && localMemoCount > 0) {
+              hasLocalDataButCloudEmpty = true;
+            } else {
+              window.customMemos = data.memos;
+              localStorage.setItem('tokyo_trip_memos', JSON.stringify(window.customMemos));
+              if (typeof window.renderDayMemos === 'function' && typeof window.currentActiveDay !== 'undefined') {
+                window.renderDayMemos(window.currentActiveDay);
+              }
             }
           }
-          if (Array.isArray(data.expenses)) {
-            window.expensesList = data.expenses;
-            localStorage.setItem('tokyo_trip_expenses', JSON.stringify(window.expensesList));
-            if (typeof window.renderExpenses === 'function') {
-              window.renderExpenses();
-            }
+
+          // 若雲端為空但本機有資料，自動將本機資料推送到雲端
+          if (hasLocalDataButCloudEmpty) {
+            window.saveToGoogleSheets();
+            return;
           }
+
           if (statusEl) {
             statusEl.innerText = '☁️ 雲端已同步';
             statusEl.className = 'maka-tag bg-[#B5EAD7] text-[#332C27] text-[10px] px-2 py-0.5 inline-block mt-1';
@@ -60,15 +83,16 @@
       }
     };
 
-    // 將最新資料寫入 Google 試算表
+    // 將最新資料寫入 Google 試算表（僅上傳退稅與備忘錄）
     window.saveToGoogleSheets = async function() {
+      isSavingToCloud = true;
+      lastSaveTimestamp = Date.now();
       const statusEl = document.getElementById('sync-status-badge');
       if (statusEl) statusEl.innerText = '🔄 同步中...';
       try {
         const payload = {
           taxRefunds: window.taxRefundList || [],
           memos: window.customMemos || {},
-          expenses: window.expensesList || [],
           updatedAt: Date.now()
         };
         await fetch(GOOGLE_SHEETS_API_URL, {
@@ -77,24 +101,26 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
+        lastSaveTimestamp = Date.now();
         setTimeout(() => {
+          isSavingToCloud = false;
           if (statusEl) {
             statusEl.innerText = '☁️ 雲端已同步';
             statusEl.className = 'maka-tag bg-[#B5EAD7] text-[#332C27] text-[10px] px-2 py-0.5 inline-block mt-1';
           }
-        }, 800);
+        }, 1200);
       } catch (e) {
+        isSavingToCloud = false;
         console.warn("Google Sheets 寫入失敗:", e);
       }
     };
 
-    // 包裝函式：供退稅、備忘錄與記帳增刪改時呼叫
+    // 包裝函式：僅供退稅與備忘錄增刪改時呼叫
     window.cloudSaveTaxItem = function() { window.saveToGoogleSheets(); };
     window.cloudUpdateTaxStatus = function() { window.saveToGoogleSheets(); };
     window.cloudDeleteTaxItem = function() { window.saveToGoogleSheets(); };
     window.cloudSaveMemoItem = function() { window.saveToGoogleSheets(); };
     window.cloudDeleteMemoItem = function() { window.saveToGoogleSheets(); };
-    window.cloudSaveExpenses = function() { window.saveToGoogleSheets(); };
 
     // 每 10 秒自動背景檢查一次雲端更新
     setInterval(function() {
@@ -536,6 +562,9 @@
       <!-- 4.5. 記帳功能 (Expense Tracker) -->
       <section id="tab-expense" class="tab-content space-y-4">
         <div class="maka-card bg-[#B5EAD7] p-4 text-center space-y-1">
+          <div class="inline-block maka-tag bg-white/90 text-[#332C27] text-[10px] px-2.5 py-0.5 mb-1">
+            🔒 個人專屬記帳空間（僅存於本機，不與他人同步）
+          </div>
           <h3 class="font-black text-sm text-[#332C27] flex items-center justify-center gap-1">
             <span>🛍️</span> 旅程消費總計
           </h3>
@@ -1708,7 +1737,6 @@
 
       window.expensesList.unshift(newRecord);
       localStorage.setItem('tokyo_trip_expenses', JSON.stringify(window.expensesList));
-      if (window.cloudSaveExpenses) window.cloudSaveExpenses();
 
       expenseRawValue = '0';
       document.getElementById('expense-name').value = '';
@@ -1720,7 +1748,6 @@
     function deleteExpense(id) {
       window.expensesList = window.expensesList.filter(item => item.id !== id);
       localStorage.setItem('tokyo_trip_expenses', JSON.stringify(window.expensesList));
-      if (window.cloudSaveExpenses) window.cloudSaveExpenses();
       window.renderExpenses();
     }
 
@@ -1728,7 +1755,6 @@
       if (confirm('確定要清空所有消費記錄嗎？')) {
         window.expensesList = [];
         localStorage.removeItem('tokyo_trip_expenses');
-        if (window.cloudSaveExpenses) window.cloudSaveExpenses();
         window.renderExpenses();
       }
     }
