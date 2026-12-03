@@ -14,121 +14,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
   <!-- HTML5 QR Code Scanner CDN -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <!-- Google Sheets 雲端同步引擎 -->
-  <script>
-    const GOOGLE_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbwp9nbpfvxrPe0gL1oX4-XWf0Mc-SowkF0dzWXgqATEqEhCCGWepiSGnuMR8qH_ahIzfg/exec";
-    let isSavingToCloud = false;
-    let lastSaveTimestamp = 0;
-
-    // 從 Google 試算表讀取最新雲端資料（僅同步退稅與備忘錄，記帳保持個人獨立）
-    window.syncFromGoogleSheets = async function() {
-      // 若正在寫入或剛寫入 5 秒內，暫停讀取以免舊資料覆蓋剛打的內容
-      if (isSavingToCloud || (Date.now() - lastSaveTimestamp < 5000)) return;
-
-      const statusEl = document.getElementById('sync-status-badge');
-      try {
-        const res = await fetch(GOOGLE_SHEETS_API_URL + '?t=' + Date.now());
-        const data = await res.json();
-        
-        // 再次確認讀取期間沒有發生新的寫入動作
-        if (isSavingToCloud || (Date.now() - lastSaveTimestamp < 5000)) return;
-
-        if (data) {
-          let hasLocalDataButCloudEmpty = false;
-
-          if (Array.isArray(data.taxRefunds)) {
-            if (data.taxRefunds.length === 0 && window.taxRefundList && window.taxRefundList.length > 0) {
-              hasLocalDataButCloudEmpty = true;
-            } else {
-              window.taxRefundList = data.taxRefunds;
-              localStorage.setItem('tokyo_tax_refunds', JSON.stringify(window.taxRefundList));
-              if (typeof window.renderTaxRefundList === 'function') {
-                window.renderTaxRefundList();
-              }
-            }
-          }
-
-          if (data.memos && typeof data.memos === 'object') {
-            const cloudMemoCount = Object.values(data.memos).flat().length;
-            const localMemoCount = window.customMemos ? Object.values(window.customMemos).flat().length : 0;
-
-            if (cloudMemoCount === 0 && localMemoCount > 0) {
-              hasLocalDataButCloudEmpty = true;
-            } else {
-              window.customMemos = data.memos;
-              localStorage.setItem('tokyo_trip_memos', JSON.stringify(window.customMemos));
-              if (typeof window.renderDayMemos === 'function' && typeof window.currentActiveDay !== 'undefined') {
-                window.renderDayMemos(window.currentActiveDay);
-              }
-            }
-          }
-
-          // 若雲端為空但本機有資料，自動將本機資料推送到雲端
-          if (hasLocalDataButCloudEmpty) {
-            window.saveToGoogleSheets();
-            return;
-          }
-
-          if (statusEl) {
-            statusEl.innerText = '☁️ 雲端已同步';
-            statusEl.className = 'maka-tag bg-[#B5EAD7] text-[#332C27] text-[10px] px-2 py-0.5 inline-block mt-1';
-          }
-        }
-      } catch (e) {
-        console.warn("Google Sheets 讀取同步失敗，暫時使用本機資料:", e);
-        if (statusEl) {
-          statusEl.innerText = '⚠️ 僅本機儲存 (請檢查試算表權限)';
-          statusEl.className = 'maka-tag bg-rose-200 text-[#332C27] text-[10px] px-2 py-0.5 inline-block mt-1';
-        }
-      }
-    };
-
-    // 將最新資料寫入 Google 試算表（僅上傳退稅與備忘錄）
-    window.saveToGoogleSheets = async function() {
-      isSavingToCloud = true;
-      lastSaveTimestamp = Date.now();
-      const statusEl = document.getElementById('sync-status-badge');
-      if (statusEl) statusEl.innerText = '🔄 同步中...';
-      try {
-        const payload = {
-          taxRefunds: window.taxRefundList || [],
-          memos: window.customMemos || {},
-          updatedAt: Date.now()
-        };
-        await fetch(GOOGLE_SHEETS_API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        lastSaveTimestamp = Date.now();
-        setTimeout(() => {
-          isSavingToCloud = false;
-          if (statusEl) {
-            statusEl.innerText = '☁️ 雲端已同步';
-            statusEl.className = 'maka-tag bg-[#B5EAD7] text-[#332C27] text-[10px] px-2 py-0.5 inline-block mt-1';
-          }
-        }, 1200);
-      } catch (e) {
-        isSavingToCloud = false;
-        console.warn("Google Sheets 寫入失敗:", e);
-      }
-    };
-
-    // 包裝函式：僅供退稅與備忘錄增刪改時呼叫
-    window.cloudSaveTaxItem = function() { window.saveToGoogleSheets(); };
-    window.cloudUpdateTaxStatus = function() { window.saveToGoogleSheets(); };
-    window.cloudDeleteTaxItem = function() { window.saveToGoogleSheets(); };
-    window.cloudSaveMemoItem = function() { window.saveToGoogleSheets(); };
-    window.cloudDeleteMemoItem = function() { window.saveToGoogleSheets(); };
-
-    // 每 10 秒自動背景檢查一次雲端更新
-    setInterval(function() {
-      if (typeof window.syncFromGoogleSheets === 'function') {
-        window.syncFromGoogleSheets();
-      }
-    }, 10000);
-  </script>
   <style>
     :root {
       --bg-color: #FDF8EC;
@@ -247,9 +132,6 @@
         <span>2027東京豬豬冬日自由行</span>
         <span class="text-xl">❄️</span>
       </h1>
-      <div>
-        <span id="sync-status-badge" onclick="window.syncFromGoogleSheets()" class="maka-tag bg-white/80 text-[#332C27] text-[10px] px-2 py-0.5 inline-block mt-1 cursor-pointer">🔄 連線檢查中...</span>
-      </div>
     </header>
 
     <!-- 頂部導覽列 -->
@@ -479,7 +361,7 @@
         <!-- 當日個人備忘錄輸入區 -->
         <div class="maka-card bg-white p-4 space-y-2 overflow-hidden">
           <h4 class="font-black text-sm flex items-center gap-1 text-[#332C27]">
-            <span>📝</span> 今日個人備忘錄 / 提醒標籤（多人即時同步）
+            <span>📝</span> 今日個人備忘錄 / 提醒標籤
           </h4>
           <div class="space-y-2 pt-1 w-full">
             <input type="text" id="memo-input" placeholder="+ 新增今日備忘/提醒 (例: 敘敘苑燒肉)" class="w-full font-bold border-2 border-[#332C27] rounded-xl p-2 bg-[#FDF8EC] focus:outline-none focus:bg-white text-base">
@@ -1485,7 +1367,7 @@
       window.renderDayMemos(dayNum);
     }
 
-    // --- 個人備忘錄功能 (雲端同步 + 本地備援) ---
+    // --- 個人備忘錄功能 (純本機快取儲存) ---
     function addCurrentDayMemo() {
       const inputEl = document.getElementById('memo-input');
       const text = inputEl.value.trim();
@@ -1501,10 +1383,6 @@
         text: text
       };
 
-      if (window.cloudSaveMemoItem) {
-        window.cloudSaveMemoItem(day, newMemo);
-      }
-
       window.customMemos[day].push(newMemo);
       localStorage.setItem('tokyo_trip_memos', JSON.stringify(window.customMemos));
 
@@ -1514,9 +1392,6 @@
 
     function deleteMemo(dayNum, memoId) {
       if (!window.customMemos[dayNum]) return;
-      if (window.cloudDeleteMemoItem) {
-        window.cloudDeleteMemoItem(memoId);
-      }
       window.customMemos[dayNum] = window.customMemos[dayNum].filter(m => m.id.toString() !== memoId.toString());
       localStorage.setItem('tokyo_trip_memos', JSON.stringify(window.customMemos));
       window.renderDayMemos(dayNum);
@@ -1883,10 +1758,6 @@
         date: new Date().toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })
       };
 
-      // 嘗試雲端儲存，備援至 LocalStorage
-      if (window.cloudSaveTaxItem) {
-        window.cloudSaveTaxItem(newItem);
-      }
       window.taxRefundList.unshift(newItem);
       localStorage.setItem('tokyo_tax_refunds', JSON.stringify(window.taxRefundList));
       closeAddTaxModal();
@@ -1896,20 +1767,13 @@
     function toggleTaxStatus(id, field) {
       const item = window.taxRefundList.find(t => t.id.toString() === id.toString());
       if (item) {
-        const newValue = !item[field];
-        item[field] = newValue;
-        if (window.cloudUpdateTaxStatus) {
-          window.cloudUpdateTaxStatus(id, field, newValue);
-        }
+        item[field] = !item[field];
         localStorage.setItem('tokyo_tax_refunds', JSON.stringify(window.taxRefundList));
         window.renderTaxRefundList();
       }
     }
 
     function deleteTaxItem(id) {
-      if (window.cloudDeleteTaxItem) {
-        window.cloudDeleteTaxItem(id);
-      }
       window.taxRefundList = window.taxRefundList.filter(t => t.id.toString() !== id.toString());
       localStorage.setItem('tokyo_tax_refunds', JSON.stringify(window.taxRefundList));
       window.renderTaxRefundList();
@@ -1964,9 +1828,6 @@
       updateExpenseDisplay();
       window.renderExpenses();
       window.renderTaxRefundList();
-      if (typeof window.syncFromGoogleSheets === 'function') {
-        window.syncFromGoogleSheets();
-      }
     };
   </script>
 </body>
