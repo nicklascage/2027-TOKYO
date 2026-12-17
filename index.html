@@ -122,6 +122,18 @@
       color: #F4C44E;
       text-shadow: 1.5px 1.5px 0px #3B4C5E, -1px -1px 0px #3B4C5E, 1px -1px 0px #3B4C5E, -1px 1px 0px #3B4C5E;
     }
+
+    /* 可愛蓬鬆雪球外框 */
+    .snowball-frame {
+      position: relative;
+      background-color: #FCE7EE;
+      border-radius: 28px;
+      border: 6px dotted #FFFFFF;
+      box-shadow:
+        0 0 0 2.5px #B7CEE0,
+        0 5px 0 #C6D8E8,
+        inset 0 0 0 2px #F7D5E0;
+    }
   </style>
 </head>
 <body class="p-3 sm:p-4">
@@ -160,10 +172,14 @@
           <p class="text-[11px] font-bold text-[#6A7B8E]">2027.01.09 – 01.17 ❄️ 9天8夜</p>
         </div>
       </div>
-      <span class="maka-tag bg-[#E6F1FA] text-[#435366] text-[10px] px-2.5 py-1 flex items-center gap-1">
-        <span class="w-2 h-2 rounded-full bg-[#5B8DB8] inline-block"></span>
-        <span>冬日自由行</span>
-      </span>
+      <!-- 右上角動態每日天氣預測膠囊 (取代原「冬日自由行」標籤) -->
+      <button onclick="openWeatherModal()" id="header-weather-btn" class="maka-btn bg-[#E6F1FA] hover:bg-[#D5E7F7] text-[#435366] px-2.5 py-1.5 flex items-center gap-1.5 shrink-0" title="點擊查看當日穿搭建議">
+        <span id="header-weather-icon" class="text-base leading-none">🌤️</span>
+        <div class="text-left leading-tight">
+          <div id="header-weather-temp" class="text-[11px] font-black text-[#435366]">2° / 9°C</div>
+          <div id="header-weather-day" class="text-[9px] font-bold text-[#5B8DB8]">D1 東京</div>
+        </div>
+      </button>
     </header>
 
     <!-- 頂部導覽列 (四格圖示卡片風格 + 延伸工具列) -->
@@ -368,73 +384,73 @@
           </h3>
           
           <div class="space-y-2 pt-0.5">
-            <button onclick="goToDayItinerary(1)" class="w-full maka-btn bg-[#F9F0D2] hover:bg-[#F3E4B5] p-2.5 text-left flex items-center justify-between">
+            <button onclick="goToDayItinerary(1)" class="w-full maka-btn bg-[#FCE7EE] hover:bg-[#F7D5E0] p-2.5 text-left flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="maka-tag bg-[#5B8DB8] text-white border-[#435366] text-[10px] px-2 py-0.5 font-black">D1</span>
+                <span class="maka-tag bg-[#F9F0D2] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">1/9</span>
                 <span class="text-xs font-bold text-[#435366]">🛬 高雄 ➔ 成田機場 ➔ 上野</span>
               </div>
               <span class="text-xs font-black text-[#6A7B8E]">➔</span>
             </button>
 
-            <button onclick="goToDayItinerary(2)" class="w-full maka-btn bg-[#E6F1FA] hover:bg-[#D5E7F7] p-2.5 text-left flex items-center justify-between">
+            <button onclick="goToDayItinerary(2)" class="w-full maka-btn bg-[#FCE7EE] hover:bg-[#F7D5E0] p-2.5 text-left flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="maka-tag bg-[#F4C44E] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">D2</span>
+                <span class="maka-tag bg-[#F9F0D2] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">1/10</span>
                 <span class="text-xs font-bold text-[#435366]">🚉 東京車站 ➔ 淺草 ➔ 晴空塔 ➔ 銀座/有樂町</span>
               </div>
               <span class="text-xs font-black text-[#6A7B8E]">➔</span>
             </button>
 
-            <button onclick="goToDayItinerary(3)" class="w-full maka-btn bg-[#F9F0D2] hover:bg-[#F3E4B5] p-2.5 text-left flex items-center justify-between">
+            <button onclick="goToDayItinerary(3)" class="w-full maka-btn bg-[#FCE7EE] hover:bg-[#F7D5E0] p-2.5 text-left flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="maka-tag bg-[#5B8DB8] text-white border-[#435366] text-[10px] px-2 py-0.5 font-black">D3</span>
+                <span class="maka-tag bg-[#F9F0D2] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">1/11</span>
                 <span class="text-xs font-bold text-[#435366]">⛩️ 駒込妙義神社 ➔ 澀谷吉伊卡哇 ➔ 表參道/原宿 ➔ 惠比壽燈會</span>
               </div>
               <span class="text-xs font-black text-[#6A7B8E]">➔</span>
             </button>
 
-            <button onclick="goToDayItinerary(4)" class="w-full maka-btn bg-[#E6F1FA] hover:bg-[#D5E7F7] p-2.5 text-left flex items-center justify-between">
+            <button onclick="goToDayItinerary(4)" class="w-full maka-btn bg-[#FCE7EE] hover:bg-[#F7D5E0] p-2.5 text-left flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="maka-tag bg-[#F4C44E] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">D4</span>
+                <span class="maka-tag bg-[#F9F0D2] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">1/12</span>
                 <span class="text-xs font-bold text-[#435366]">🏰 東京迪士尼樂園 (Disneyland)</span>
               </div>
               <span class="text-xs font-black text-[#6A7B8E]">➔</span>
             </button>
 
-            <button onclick="goToDayItinerary(5)" class="w-full maka-btn bg-[#F9F0D2] hover:bg-[#F3E4B5] p-2.5 text-left flex items-center justify-between">
+            <button onclick="goToDayItinerary(5)" class="w-full maka-btn bg-[#FCE7EE] hover:bg-[#F7D5E0] p-2.5 text-left flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="maka-tag bg-[#5B8DB8] text-white border-[#435366] text-[10px] px-2 py-0.5 font-black">D5</span>
+                <span class="maka-tag bg-[#F9F0D2] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">1/13</span>
                 <span class="text-xs font-bold text-[#435366]">⛩️ 藤澤白旗神社 ➔ 鎌倉 ➔ 江之島夕陽海景</span>
               </div>
               <span class="text-xs font-black text-[#6A7B8E]">➔</span>
             </button>
 
-            <button onclick="goToDayItinerary(6)" class="w-full maka-btn bg-[#E6F1FA] hover:bg-[#D5E7F7] p-2.5 text-left flex items-center justify-between">
+            <button onclick="goToDayItinerary(6)" class="w-full maka-btn bg-[#FCE7EE] hover:bg-[#F7D5E0] p-2.5 text-left flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="maka-tag bg-[#F4C44E] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">D6</span>
-                <span class="text-xs font-bold text-[#435366]">🚄 北陸新幹線 ➔ 輕井澤滑雪 ⛷️</span>
+                <span class="maka-tag bg-[#F9F0D2] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">1/14</span>
+                <span class="text-xs font-bold text-[#435366]">🚄 北陸新幹線 ➔ 輕井澤王子 Outlet 🛍️</span>
               </div>
               <span class="text-xs font-black text-[#6A7B8E]">➔</span>
             </button>
 
-            <button onclick="goToDayItinerary(7)" class="w-full maka-btn bg-[#F9F0D2] hover:bg-[#F3E4B5] p-2.5 text-left flex items-center justify-between">
+            <button onclick="goToDayItinerary(7)" class="w-full maka-btn bg-[#FCE7EE] hover:bg-[#F7D5E0] p-2.5 text-left flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="maka-tag bg-[#5B8DB8] text-white border-[#435366] text-[10px] px-2 py-0.5 font-black">D7</span>
-                <span class="text-xs font-bold text-[#435366]">🌲 舊輕井澤漫步 ➔ 王子 Outlet</span>
+                <span class="maka-tag bg-[#F9F0D2] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">1/15</span>
+                <span class="text-xs font-bold text-[#435366]">🌲 舊輕井澤漫步 ／ 或提早回東京新宿逛街</span>
               </div>
               <span class="text-xs font-black text-[#6A7B8E]">➔</span>
             </button>
 
-            <button onclick="goToDayItinerary(8)" class="w-full maka-btn bg-[#E6F1FA] hover:bg-[#D5E7F7] p-2.5 text-left flex items-center justify-between">
+            <button onclick="goToDayItinerary(8)" class="w-full maka-btn bg-[#FCE7EE] hover:bg-[#F7D5E0] p-2.5 text-left flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="maka-tag bg-[#F4C44E] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">D8</span>
+                <span class="maka-tag bg-[#F9F0D2] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">1/16</span>
                 <span class="text-xs font-bold text-[#435366]">⚡ 新宿潮流 ➔ 池袋吉伊卡哇 ＆ 動漫聖地</span>
               </div>
               <span class="text-xs font-black text-[#6A7B8E]">➔</span>
             </button>
 
-            <button onclick="goToDayItinerary(9)" class="w-full maka-btn bg-[#F9F0D2] hover:bg-[#F3E4B5] p-2.5 text-left flex items-center justify-between">
+            <button onclick="goToDayItinerary(9)" class="w-full maka-btn bg-[#FCE7EE] hover:bg-[#F7D5E0] p-2.5 text-left flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="maka-tag bg-[#5B8DB8] text-white border-[#435366] text-[10px] px-2 py-0.5 font-black">D9</span>
+                <span class="maka-tag bg-[#F9F0D2] text-[#435366] border-[#435366] text-[10px] px-2 py-0.5 font-black">1/17</span>
                 <span class="text-xs font-bold text-[#435366]">🛫 成田機場寄行李 ➔ 酒酒井 Outlet ➔ 返台</span>
               </div>
               <span class="text-xs font-black text-[#6A7B8E]">➔</span>
@@ -535,9 +551,17 @@
         </div>
 
         <!-- 當日標題卡 -->
-        <div class="maka-card bg-[#E6F1FA] p-4">
-          <h3 id="day-title" class="font-black text-base text-[#435366]">DAY 1 ｜ 1/9 (六) 高雄 ➔ 成田機場 ➔ 上野</h3>
-          <p id="day-tag" class="text-xs font-bold text-[#53667A] mt-1">交通：華航 CI102 ➔ 京成 Skyliner 直達京成上野</p>
+        <div class="snowball-frame p-5 my-1 flex items-center justify-between gap-2 overflow-hidden">
+          <span class="absolute -top-3.5 left-4 text-base select-none drop-shadow-sm">⛄</span>
+          <span class="absolute -bottom-3 right-4 text-sm select-none drop-shadow-sm">❄️</span>
+          <div class="flex-1 min-w-0">
+            <h3 id="day-title" class="font-black text-xl text-[#435366] leading-snug">DAY 1 ｜ 1/9 (六) 高雄 ➔ 成田機場 ➔ 上野</h3>
+            <p id="day-tag" class="text-sm font-black text-[#6B4E57] mt-1.5 leading-relaxed">交通：華航 CI102 ➔ 京成 Skyliner 直達京成上野</p>
+          </div>
+          <!-- 當日專屬蠟筆手繪風小圖案 -->
+          <div id="day-crayon-icon" class="w-16 h-16 shrink-0 flex items-center justify-center opacity-95">
+            <!-- JS 動態繪製對應日期的蠟筆小圖 -->
+          </div>
         </div>
 
         <!-- 當日景點/行程卡片列表 -->
@@ -808,7 +832,23 @@
       <!-- 6. 日本退稅平台專區 (Tax Refund) -->
       <section id="tab-taxrefund" class="tab-content space-y-4">
         
-        <!-- 1. 我的退稅平台卡片區 -->
+        <!-- 1. 我的退稅管理清單 (移至上方) -->
+        <div class="maka-card bg-[#FFFDF7] p-4 space-y-3">
+          <div class="flex items-center justify-between border-b-2 border-[#C6D8E8] pb-2">
+            <h3 class="font-black text-base text-[#435366] flex items-center gap-1.5">
+              <span>📋</span> 我的退稅管理
+            </h3>
+            <button onclick="openAddTaxModal()" class="maka-btn bg-[#F4C44E] text-[#435366] border-[#435366] px-3 py-1 font-black text-xs">
+              ➕ 新增退稅
+            </button>
+          </div>
+
+          <div id="tax-list-container" class="space-y-2.5">
+            <!-- 動態渲染退稅項目 -->
+          </div>
+        </div>
+
+        <!-- 2. 我的退稅平台卡片區 (移至下方) -->
         <div class="maka-card bg-[#FFFDF7] p-4 space-y-3">
           <h3 class="font-black text-base text-[#435366] flex items-center justify-between">
             <span>我的退稅平台</span>
@@ -889,20 +929,32 @@
           </div>
         </div>
 
-        <!-- 2. 下方新增：我的退稅管理清單 -->
+        <!-- 3. 退稅流程教學 -->
         <div class="maka-card bg-[#FFFDF7] p-4 space-y-3">
-          <div class="flex items-center justify-between border-b-2 border-[#C6D8E8] pb-2">
-            <h3 class="font-black text-base text-[#435366] flex items-center gap-1.5">
-              <span>📋</span> 我的退稅管理
-            </h3>
-            <button onclick="openAddTaxModal()" class="maka-btn bg-[#F4C44E] text-[#435366] border-[#435366] px-3 py-1 font-black text-xs">
-              ➕ 新增退稅
-            </button>
-          </div>
-
-          <div id="tax-list-container" class="space-y-2.5">
-            <!-- 動態渲染退稅項目 -->
-          </div>
+          <h3 class="font-black text-base text-[#435366] flex items-center gap-1.5 border-b-2 border-[#C6D8E8] pb-2">
+            <span>📖</span> 退稅流程教學
+          </h3>
+          <ol class="space-y-2.5 text-xs font-bold text-[#435366] leading-relaxed">
+            <li class="flex items-start gap-2.5 bg-[#FDF8E7] p-3 rounded-xl border border-[#C6D8E8]">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-[#5B8DB8] text-white text-[11px] font-black flex items-center justify-center mt-0.5">1</span>
+              <span>先在 <strong class="text-[#5B8DB8]">Visit Japan Web</strong> 的「免稅購買 退稅手續」頁面將資料預先填寫好。</span>
+            </li>
+            <li class="flex items-start gap-2.5 bg-[#FDF8E7] p-3 rounded-xl border border-[#C6D8E8]">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-[#F4C44E] text-[#435366] text-[11px] font-black flex items-center justify-center mt-0.5">2</span>
+              <span>購物結帳時，出示護照給店員刷取，或提供 <strong>Visit Japan Web</strong> 的免稅 QR Code。</span>
+            </li>
+            <li class="flex items-start gap-2.5 bg-[#FDF8E7] p-3 rounded-xl border border-[#C6D8E8]">
+              <span class="shrink-0 w-5 h-5 rounded-full bg-[#5B8DB8] text-white text-[11px] font-black flex items-center justify-center mt-0.5">3</span>
+              <div class="space-y-1.5">
+                <span>出關前在機場連上退稅專用 WiFi：</span>
+                <div class="bg-[#E6F1FA] px-2.5 py-2 rounded-lg border border-[#B7CEE0] text-[11px] space-y-0.5">
+                  <div>📶 名稱：<span class="font-black text-[#435366] select-all">Customs_WiFi_For_TaxRefund</span></div>
+                  <div>🔑 密碼：<span class="font-black text-[#5B8DB8] select-all">jcustoms</span></div>
+                </div>
+                <span>接著進入 <strong>Visit Japan Web</strong> 的「退稅手續」，畫面會出現購買項目，點擊下方 <strong>Confirm</strong>。若出現 <strong class="text-emerald-600">Completed</strong> 就完成囉！如果沒有出現，則直接走人工查驗。</span>
+              </div>
+            </li>
+          </ol>
         </div>
 
       </section>
@@ -1060,12 +1112,12 @@
         tag: "早午餐：東京車站 DEPOT 布丁 ｜ 晚餐預約：18:00 牛舌の檸檬（有樂町店）",
         spots: [
           { 
-            name: "🚉 09:00–09:30 東京車站（丸之內紅磚建築 / 東京一番街）", 
+            name: "🚉 東京車站（丸之內紅磚建築 / 東京一番街）", 
             desc: "💡 上野搭 JR 山手線或京濱東北線直達東京站，晨間散步拍丸之內紅磚站舍 ＆ 逛一番街",
             clickable: true,
             modalData: {
               tag: "上午行程 ＆ 交通",
-              title: "09:00–09:30 東京車站散策 🚉",
+              title: "東京車站散策 🚉",
               info: [
                 { label: "🚆 交通方式", val: "從上野站搭乘 JR 山手線（外環）或京濱東北線約 7 分鐘直達東京站" },
                 { label: "📸 景點重點", val: "晨間光線柔和最適合拍攝經典紅磚「丸之內站舍」，順道逛東京車站一番街（動漫人物街、伴手禮區）" }
@@ -1073,7 +1125,7 @@
             }
           },
           { 
-            name: "🍮 09:30–10:30 早午餐：DEPOT（東京車站店）懷舊布丁", 
+            name: "🍮 早午餐：DEPOT（東京車站店）懷舊布丁", 
             desc: "💡 位於東京車站 Gransta Tokyo B1 改札外，必點經典大人味苦甜焦糖布丁與懷舊早午餐",
             clickable: true,
             modalData: {
@@ -1087,12 +1139,26 @@
             }
           },
           { 
-            name: "🏮 10:45–12:45 淺草（雷門 / 淺草寺 / 仲見世通）", 
+            name: "🛍️ 東京車站一番街（東京動漫人物街）", 
+            desc: "💡 集結吉伊卡哇、寶可夢、吉卜力、JUMP SHOP、卡比之星、蠟筆小新、三麗鷗、角落生物等超人氣動漫商店",
+            clickable: true,
+            modalData: {
+              tag: "動漫購物聖地",
+              title: "東京車站一番街（動漫人物街） 🛍️",
+              info: [
+                { label: "📍 樓層位置", val: "JR 東京站八重洲地下中央口 B1F（改札外直結）" },
+                { label: "🧸 必逛動漫商店", val: "吉伊卡哇 Land (Chiikawa Land)、寶可夢商店 (Pokémon Store)、橡子共和國 (吉卜力)、JUMP SHOP、卡比咖啡廳/商店 (Kirby Café Petit)、蠟筆小新官方商店、三麗鷗專賣店、拉拉熊與角落生物專賣店、樂高 (LEGO)、史努比小鎮" },
+                { label: "💡 購物小貼士", val: "不少店家設有「東京車站限定商品」（如站長造型娃娃、鑰匙圈），且部分店鋪支援免稅！" }
+              ]
+            }
+          },
+          { 
+            name: "🏮 淺草（雷門 / 淺草寺 / 仲見世通）", 
             desc: "💡 從東京車站轉車前往淺草，參拜雷門淺草寺 ＆ 品嚐下町順路美食",
             clickable: true,
             modalData: {
               tag: "中午行程 ＆ 美食",
-              title: "10:45–12:45 淺草散策 🏮",
+              title: "淺草散策 🏮",
               info: [
                 { label: "🚇 交通方式", val: "從東京站搭 JR 至神田站，轉乘東京地鐵銀座線（G）直達「淺草站」（約 15 分鐘）" },
                 { label: "📸 景點重點", val: "雷門大燈籠拍照打卡、熱鬧仲見世通商店街與淺草寺參拜" },
@@ -1101,25 +1167,27 @@
             }
           },
           { 
-            name: "🗼 13:00–15:15 晴空塔 ＆ Solamachi", 
-            desc: "💡 走隅田川步道散步前往，逛 Solamachi（1F 有 #WORKMAN Girl 可看防寒裝備）",
+            name: "🗼 晴空塔 ＆ Solamachi", 
+            desc: "💡 走隅田川步道散步前往，逛 Solamachi（1F #WORKMAN Girl、2F BT21 期間限定店、3F Disney Store）",
             clickable: true,
             modalData: {
               tag: "午後行程 ＆ 購物",
-              title: "13:00–15:15 晴空塔 ＆ Solamachi 🗼",
+              title: "晴空塔 ＆ Solamachi 🗼",
               info: [
                 { label: "🚶 散步動線", val: "沿隅田川步道（Sumida River Walk）悠閒散步前往東京晴空塔" },
-                { label: "🧥 防寒裝備", val: "Solamachi 1F 設有「#WORKMAN Girl」，高 CP 值防寒保暖衣物與雪靴採買必逛！" }
+                { label: "🧥 防寒裝備", val: "Solamachi 1F 設有「#WORKMAN Girl」，高 CP 值防寒保暖衣物與雪靴採買必逛！" },
+                { label: "💜 BT21 期間限定店", val: "位置：東京 Solamachi 2 樓 East Yard 11 番地特設會場 ｜ 檔期：2026/12/11 ～ 2027/1/11（剛好趕上倒數兩天，必逛！）" },
+                { label: "🏰 Disney Store", val: "Solamachi 3F 設有「Disney Store 東京晴空塔城店」，裝潢充滿歐風庭園感，可順路採買迪士尼周邊" }
               ]
             }
           },
           { 
-            name: "🚶‍♂️ 15:30–17:45 銀座（週日步行者天國 ＆ 旗艦店）", 
+            name: "🚶‍♂️ 銀座（週日步行者天國 ＆ 旗艦店）", 
             desc: "💡 搭都營淺草線直達東銀座，逛週日下午中央通步行者天國、旗艦店與順路美食",
             clickable: true,
             modalData: {
               tag: "下午行程 ＆ 美食",
-              title: "15:30–17:45 銀座步行者天國 🛍️",
+              title: "銀座步行者天國 🛍️",
               info: [
                 { label: "🚇 交通方式", val: "從押上站搭乘都營淺草線直達「東銀座站」（約 18 分鐘）" },
                 { label: "🚶‍♂️ 週日限定", val: "中央通封街成為「步行者天國」，可盡情逛各大品牌旗艦店、UNIQLO 銀座旗艦店、伊東屋" },
@@ -1135,7 +1203,7 @@
               tag: "預約晚餐 ＆ 返程",
               title: "18:00 牛舌の檸檬（有樂町店） 🥩",
               info: [
-                { label: "⏰ 預約時間", val: "18:00 已預約配置" },
+                { label: "🎫 預約提醒", val: "18:00（已預約配置）" },
                 { label: "🚶 步行距離", val: "從銀座商圈步行約 3 分鐘即可抵達有樂町店" },
                 { label: "🍽️ 招牌必點", val: "極厚切炭烤牛舌定食" },
                 { label: "🚆 返回飯店", val: "餐後於 JR 有樂町站搭乘 JR 山手線或京濱東北線（約 9 分鐘）直達返回上野站" }
@@ -1149,52 +1217,57 @@
         tag: "預約：13:00 澀谷吉伊卡哇快閃店",
         spots: [
           { 
-            name: "⛩️ 09:30–10:30 駒込妙義神社", 
-            desc: "💡 搭 JR 山手線至駒込站參拜（11:45–12:30 搭山手線一班車直達澀谷）",
+            name: "⛩️ 駒込妙義神社", 
+            desc: "💡 東京最古老日本武尊神社，必看超可愛貓咪御守！搭 JR 山手線至駒込站參拜",
             clickable: true,
             modalData: {
               tag: "上午參拜 ＆ 移動",
-              title: "09:30–10:30 駒込妙義神社 ⛩️",
+              title: "駒込妙義神社 ⛩️",
               info: [
-                { label: "🚆 抵達交通", val: "從上野站搭乘 JR 山手線至「駒込站」步行參拜東京最古老日本武尊神社" },
-                { label: "🚆 11:45–12:30 移動", val: "從駒込站搭乘 JR 山手線一班車直達「澀谷站」（約 25 分鐘），提前至會場報到" }
+                { label: "🏛️ 神社簡介", val: "相傳創立於西元 651 年（飛鳥時代），是東京最古老的日本武尊神社，自古以祈求勝運與開運聞名！" },
+                { label: "🐱 貓咪御守", val: "境內以超可愛的「黑貓 / 白貓御守」與季節限定貓咪御朱印聞名，是貓奴旅人絕對必收的夢幻伴手禮！" },
+                { label: "🚆 抵達交通", val: "從上野站搭乘 JR 山手線至「駒込站」步行約 5 分鐘參拜" },
+                { label: "🚆 前往澀谷", val: "從駒込站搭乘 JR 山手線一班車直達「澀谷站」（約 25 分鐘），提前至會場報到" }
               ]
             }
           },
           { 
-            name: "🧸 13:00–15:30 澀谷吉伊卡哇快閃店 ＆ 澀谷 PARCO", 
-            desc: "💡 已預約 13:00 入場澀谷吉伊卡哇快閃店，續逛澀谷 PARCO ＆ 順路美食",
+            name: "🧸 13:00 澀谷吉伊卡哇快閃店 ＆ 澀谷 PARCO", 
+            desc: "💡 已預約 13:00 入場澀谷吉伊卡哇快閃店，續逛澀谷 PARCO、Disney Store ＆ BT21 專賣店",
             clickable: true,
             modalData: {
               tag: "預約入場 ＆ 美食",
-              title: "13:00–15:30 澀谷吉伊卡哇 ＆ PARCO 🧸",
+              title: "13:00 澀谷吉伊卡哇 ＆ PARCO 🧸",
               info: [
-                { label: "🎫 預約時間", val: "13:00 澀谷吉伊卡哇快閃店（請提前於 12:30 前抵達會場報到）" },
+                { label: "🎫 預約時間", val: "13:00 澀谷吉伊卡哇快閃店（請提前抵達會場報到）" },
                 { label: "🏬 續逛推薦", val: "澀谷 PARCO（任天堂東京旗艦店、寶可夢中心、JUMP SHOP、潮牌專櫃）" },
+                { label: "🏰 Disney Store", val: "推薦順路逛「Disney Store 澀谷公園大道店」（位於 PARCO 附近，夢幻城堡風建築超好拍，且為澀谷必訪地標！）" },
+                { label: "💜 BT21 專賣店", val: "可順路至「LINE FRIENDS SQUARE SHIBUYA」（澀谷門市），逛超齊全的 BT21 與 LINE FRIENDS 周邊商品！" },
                 { label: "🍔 澀谷順路美食", val: "極味屋漢堡排、挽肉與米、I’m donut? 生甜甜圈" }
               ]
             }
           },
           { 
-            name: "🛍️ 15:30–18:30 表參道 / 原宿潮流散策", 
-            desc: "💡 沿貓街或明治通散步逛裏原宿潮牌 ＆ 周邊人氣咖啡美食",
+            name: "🛍️ 表參道 / 原宿潮流散策", 
+            desc: "💡 沿貓街或明治通散步逛裏原宿潮牌、Kiddy Land 原宿店 ＆ 周邊人氣咖啡美食",
             clickable: true,
             modalData: {
               tag: "下午散策 ＆ 美食",
-              title: "15:30–18:30 表參道 / 原宿裏原宿 🛍️",
+              title: "表參道 / 原宿裏原宿 🛍️",
               info: [
                 { label: "🚶 散步路線", val: "從澀谷沿「貓街 (Cat Street)」或明治通漫步至原宿與表參道，探索裏原宿潮牌與精品建築" },
+                { label: "🧸 Kiddy Land", val: "必逛「Kiddy Land 原宿店」（表參道上的超大型角色雜貨聖地，集結吉伊卡哇、史努比、拉拉熊、三麗鷗、吉卜力等超多IP周邊！）" },
                 { label: "☕ 表參道/原宿美食", val: "ONIBUS COFFEE、HENRY’S BURGER、IVY PLACE" }
               ]
             }
           },
           { 
-            name: "✨ 18:30–20:30 惠比壽花園廣場冬季燈海 ➔ 回上野", 
+            name: "✨ 惠比壽花園廣場冬季燈海 ➔ 回上野", 
             desc: "💡 搭 1 站 JR 至惠比壽看冬季燈海與水晶吊燈，結束後搭山手線直達回上野",
             clickable: true,
             modalData: {
               tag: "冬季限定燈會",
-              title: "18:30–20:30 惠比壽花園廣場燈會 ✨",
+              title: "惠比壽花園廣場燈會 ✨",
               info: [
                 { label: "🚆 交通方式", val: "從原宿/澀谷搭乘 JR 山手線僅 1 站至「惠比壽站」，經 Skywalk 連通道直達惠比壽花園廣場" },
                 { label: "💎 燈會亮點", val: "欣賞世界最大級 Baccarat 巴卡拉水晶吊燈與浪漫冬季燈海" },
@@ -1310,7 +1383,7 @@
         ]
       },
       6: {
-        title: "DAY 6 ｜ 1/14 (四) 北陸新幹線 ➔ 輕井澤滑雪",
+        title: "DAY 6 ｜ 1/14 (四) 北陸新幹線 ➔ 輕井澤王子 Outlet",
         tag: "宿：Hotel Cypress Karuizawa ｜ 美食：峠釜便當、信州蕎麥麵",
         spots: [
           { 
@@ -1327,15 +1400,15 @@
             }
           },
           { 
-            name: "⛷️ 輕井澤王子大飯店滑雪場（新手滑雪體驗）", 
-            desc: "💡 現場租借全套雪具，展開初學者友善的新手滑雪體驗",
+            name: "🛍️ 輕井澤王子購物廣場（Outlet 逛街血拼）", 
+            desc: "💡 輕井澤站南口直達，匯集超過 200 間國際精品、運動戶外與日系品牌",
             clickable: true,
             modalData: {
-              tag: "冬季滑雪體驗",
-              title: "輕井澤王子大飯店滑雪場 ⛷️",
+              tag: "Outlet 購物",
+              title: "輕井澤王子購物廣場 (Outlet) 🛍️",
               info: [
-                { label: "🎿 雪具租借", val: "滑雪場中心可直接現場租借全套雪具（雪板、雪鞋、雪衣褲、安全帽與護目鏡）" },
-                { label: "🏂 新手雪道", val: "推薦寬廣平緩的初級滑道（如栗木滑道），適合新手練習與拍照" }
+                { label: "📍 地點位置", val: "輕井澤站南口直達，腹地廣闊且風景優美" },
+                { label: "🛍️ 逛街亮點", val: "匯集各大國際精品、運動戶外裝備（如 The North Face、Snow Peak 等）、日系服飾與美食區，可盡情逛街血拼" }
               ]
             }
           },
@@ -1355,15 +1428,15 @@
         ]
       },
       7: {
-        title: "DAY 7 ｜ 1/15 (五) 舊輕井澤漫步 ➔ 王子 Outlet",
-        tag: "傍晚搭北陸新幹線返東京上野 ｜ 美食：澤屋果醬、川上庵、腸詰屋",
+        title: "DAY 7 ｜ 1/15 (五) 舊輕井澤漫遊 ／ 或提早回東京新宿逛街",
+        tag: "彈性安排：輕井澤散策 或 提早搭新幹線返東京新宿 ｜ 宿：上野 APA 飯店",
         spots: [
           { 
-            name: "🌲 上午：飯店溫泉早餐 ➔ 雲場池 ＆ 舊輕井澤銀座通", 
+            name: "🌲 方案 A：飯店溫泉早餐 ➔ 舊輕井澤漫遊（雲場池 / 銀座通）", 
             desc: "💡 享受飯店早餐與溫泉後，漫步雲場池、舊輕井澤銀座通",
             clickable: true,
             modalData: {
-              tag: "上午森呼吸散策",
+              tag: "方案 A：慢遊輕井澤",
               title: "雲場池 ＆ 舊輕井澤銀座通 🌲",
               info: [
                 { label: "♨️ 晨間時光", val: "享用 Hotel Cypress 精緻早餐與晨間碳酸泉大浴場泡湯" },
@@ -1373,24 +1446,24 @@
             }
           },
           { 
-            name: "🛍️ 下午：輕井澤王子購物廣場（Outlet） ➔ 傍晚返上野", 
-            desc: "💡 下午在輕井澤王子購物廣場逛街血拼，傍晚搭新幹線返回東京上野",
+            name: "🏙️ 方案 B：提早搭新幹線回東京 ➔ 新宿逛街血拼", 
+            desc: "💡 退房後提早搭乘北陸新幹線返回上野放行李，下午前往新宿商圈逛街補貨",
             clickable: true,
             modalData: {
-              tag: "Outlet 血拼 ＆ 返程",
-              title: "輕井澤王子 Outlet ➔ 返回東京上野 🚄",
+              tag: "方案 B：提早回東京",
+              title: "提早返東京 ➔ 新宿逛街 🏙️",
               info: [
-                { label: "🛍️ 王子購物廣場", val: "位於輕井澤站南口，匯集超過 200 間國際精品、運動戶外與日系品牌，邊看雪景邊購物" },
-                { label: "🚄 傍晚返程", val: "於輕井澤站搭乘北陸新幹線（約 1 小時）返回 JR 上野站，入住上野 APA 飯店" }
+                { label: "🚄 返回東京", val: "輕井澤站搭乘北陸新幹線（約 1 小時）返回 JR 上野站，先至 APA 飯店寄放行李或辦理入住" },
+                { label: "🛍️ 新宿散策", val: "搭 JR 山手線前往新宿，可提前逛伊勢丹、Lumine、Alpen TOKYO 或藥妝電器店，讓隔天行程更從容" }
               ]
             }
           },
           { 
             name: "🥖 順路美食：舊輕井澤澤屋果醬、川上庵蕎麥麵、腸詰屋香腸", 
-            desc: "💡 必買手工草莓果醬、排隊名店川上庵蕎麥麵與現烤德式香腸",
+            desc: "💡 若留在輕井澤必買手工草莓果醬、排隊名店川上庵蕎麥麵與現烤德式香腸",
             clickable: true,
             modalData: {
-              tag: "順路美食",
+              tag: "輕井澤順路美食",
               title: "舊輕井澤三大必吃美食 🥖",
               info: [
                 { label: "🍓 澤屋果醬 (SAWAYA JAM)", val: "採用日本國產新鮮水果手工熬煮，招牌整顆草莓果醬必買" },
@@ -1406,40 +1479,44 @@
         tag: "預約：15:00 池袋吉伊卡哇專賣店（太陽城 B1F）",
         spots: [
           { 
-            name: "🏙️ 09:30–14:00 新宿潮流（Alpen TOKYO / 伊勢丹 / Lumine / 3D巨貓）", 
-            desc: "💡 逛 Alpen TOKYO、伊勢丹、Lumine 與歌舞伎町 3D 巨貓 ＆ 順路美食",
+            name: "🏙️ 新宿潮流（Alpen TOKYO / 伊勢丹 / Lumine / 3D巨貓）", 
+            desc: "💡 逛 Alpen TOKYO、伊勢丹、Lumine、歌舞伎町 3D 巨貓、Disney Flagship Tokyo ＆ Kiddy Land",
             clickable: true,
             modalData: {
               tag: "上午行程 ＆ 美食",
-              title: "09:30–14:00 新宿潮流購物 🏙️",
+              title: "新宿潮流購物 🏙️",
               info: [
                 { label: "🏬 購物地標", val: "日本最大運動旗艦店「Alpen TOKYO」、新宿伊勢丹百貨、Lumine 1/2/EST、歌舞伎町東口 3D 巨貓" },
-                { label: "🚆 14:00–14:40 移動", val: "從新宿搭 JR 山手線或埼京線（約 6 分鐘）直達池袋站，步行前往太陽城 B1F 報到" },
+                { label: "🏰 Disney Store", val: "必訪日本最大旗艦店「Disney Flagship Tokyo」（位於新宿東口 T&TIII 大樓 B1–2F，就在伊勢丹附近，限定商品與展示最齊全！）" },
+                { label: "🧸 Kiddy Land", val: "推薦順路逛「Kiddy Land 新宿店」（新宿東口附近，聚集吉伊卡哇、拉拉熊、史努比與各式療癒角色周邊！）" },
+                { label: "🚆 前往池袋", val: "從新宿搭 JR 山手線或埼京線（約 6 分鐘）直達池袋站，步行前往太陽城 B1F 報到" },
                 { label: "🍜 新宿順路美食", val: "六歌仙燒肉、五之神製作所（濃厚蝦沾麵）、風雲兒沾麵、思出橫丁串燒" }
               ]
             }
           },
           { 
-            name: "🧸 15:00–18:30 池袋吉伊卡哇專賣店 ＆ 太陽城 / Animate", 
-            desc: "💡 已預約 15:00 入場池袋吉伊卡哇專賣店，續逛太陽城（寶可夢中心、Workman Colors）與 Animate 池袋本店",
+            name: "🧸 15:00 池袋吉伊卡哇專賣店 ＆ 太陽城 / Animate", 
+            desc: "💡 已預約 15:00 入場池袋吉伊卡哇專賣店，續逛太陽城（寶可夢中心、Disney Store、Kiddy Land、Workman Colors）與 Animate",
             clickable: true,
             modalData: {
               tag: "預約入場 ＆ 動漫聖地",
-              title: "15:00–18:30 池袋動漫聖地巡禮 🧸",
+              title: "15:00 池袋動漫聖地巡禮 🧸",
               info: [
-                { label: "🎫 預約時間", val: "15:00 池袋吉伊卡哇專賣店（太陽城 Sunshine City B1F，請於 14:40 前報到）" },
+                { label: "🎫 預約時間", val: "15:00 池袋吉伊卡哇專賣店（太陽城 Sunshine City B1F，請提前報到）" },
                 { label: "🛍️ 太陽城續逛", val: "寶可夢中心 Mega Tokyo（2F）、Workman Colors（機能服飾）、扭蛋百貨" },
+                { label: "🏰 Disney Store", val: "太陽城 alpa B1F 設有「Disney Store 池袋太陽城店」，逛完吉伊卡哇可同樓層順路補貨！" },
+                { label: "🧸 Kiddy Land", val: "太陽城內亦設有「Kiddy Land 池袋太陽城店」，一次掃貨史努比、拉拉熊、三麗鷗與可愛玩偶雜貨！" },
                 { label: "🏬 Animate 池袋本店", val: "前往世界最大級動漫旗艦店「Animate 池袋本店」採買動漫周邊" }
               ]
             }
           },
           { 
-            name: "🍜 18:30–20:30 池袋晚餐 ➔ 回上野（阿美橫丁買齊伴手禮）", 
+            name: "🍜 池袋晚餐 ➔ 回上野（阿美橫丁買齊伴手禮）", 
             desc: "💡 在池袋用完晚餐後搭山手線回上野，順路在阿美橫丁買齊伴手禮",
             clickable: true,
             modalData: {
               tag: "晚餐美食 ＆ 最後補貨",
-              title: "18:30–20:30 池袋晚餐 ＆ 上野補貨 🍜",
+              title: "池袋晚餐 ＆ 上野補貨 🍜",
               info: [
                 { label: "🍜 池袋順路美食", val: "無敵家拉麵、RINGO 蘋果派、雞之穴拉麵" },
                 { label: "🚆 返回上野", val: "餐後搭乘 JR 山手線（約 16 分鐘）返回上野，趁店家打烊前在阿美橫丁買齊藥妝與零食伴手禮" }
@@ -1453,25 +1530,25 @@
         tag: "航班：華航 CI127（18:25 起飛 ➔ 22:05 抵達高雄）",
         spots: [
           { 
-            name: "🧳 08:30–10:15 上野退房 ➔ Skyliner 至成田機場 T2 寄放行李", 
+            name: "🧳 上野退房 ➔ Skyliner 至成田機場 T2 寄放行李", 
             desc: "💡 上野退房搭 Skyliner 至成田機場 T2，於 1F/B1F 寄放大型行李箱",
             clickable: true,
             modalData: {
               tag: "上午移動 ＆ 寄物",
-              title: "08:30–10:15 上野 ➔ 成田機場 T2 寄行李 🧳",
+              title: "上野 ➔ 成田機場 T2 寄行李 🧳",
               info: [
-                { label: "🚆 機場交通", val: "08:30 上野退房後步行至京成上野站，搭乘 Skyliner（約 41 分鐘）直達成田機場第二航廈（NRT T2）" },
+                { label: "🚆 機場交通", val: "上野退房後步行至京成上野站，搭乘 Skyliner（約 41 分鐘）直達成田機場第二航廈（NRT T2）" },
                 { label: "📦 行李寄放", val: "於成田機場 T2 的 1F 或 B1F 人工行李寄放櫃檯 / 大型置物櫃寄放大型行李箱，輕鬆出發血拼！" }
               ]
             }
           },
           { 
-            name: "🛍️ 10:30–15:00 酒酒井 Premium Outlets 最後血拼與午餐", 
+            name: "🛍️ 酒酒井 Premium Outlets 最後血拼與午餐", 
             desc: "💡 於 T2 1F 28 號站牌搭接駁巴士（約 15–20 分鐘）前往，享用美食街午餐",
             clickable: true,
             modalData: {
               tag: "最後血拼 ＆ 美食",
-              title: "10:30–15:00 酒酒井 Premium Outlets 🛍️",
+              title: "酒酒井 Premium Outlets 🛍️",
               info: [
                 { label: "🚌 接駁巴士", val: "前往成田機場 T2 1F「28 號站牌」搭乘直達接駁巴士（車程僅約 15–20 分鐘）" },
                 { label: "🍦 順路美食", val: "酒酒井 Outlet 美食街，推薦必吃「成田ゆめ牧場」濃郁牛奶霜淇淋與現做漢堡！" }
@@ -1479,14 +1556,14 @@
             }
           },
           { 
-            name: "✈️ 15:00–18:25 返抵機場領行李 ➔ 華航 CI127 平安返台", 
+            name: "✈️ 返抵機場領行李 ➔ 華航 CI127 平安返台", 
             desc: "💡 搭接駁車返抵機場領行李、裝箱託運，搭乘華航 CI127（18:25–22:05）平安返抵高雄",
             clickable: true,
             modalData: {
               tag: "返台航班",
-              title: "15:00–18:25 機場報到 ➔ 華航 CI127 返台 ✈️",
+              title: "機場報到 ➔ 華航 CI127 返台 ✈️",
               info: [
-                { label: "🧳 報到與免稅", val: "15:00 搭乘接駁巴士返抵成田機場 T2，領回寄放行李並將戰利品裝箱託運、辦理登機" },
+                { label: "🧳 報到與免稅", val: "搭乘接駁巴士返抵成田機場 T2，領回寄放行李並將戰利品裝箱託運、辦理登機" },
                 { label: "🛫 回程航班", val: "中華航空 CI127（18:25 東京成田 NRT T2 起飛 ➔ 22:05 平安返抵高雄小港 KHH）" }
               ]
             }
@@ -1497,6 +1574,216 @@
 
     // 儲存當前選中的天數 (預設 D1)
     window.currentActiveDay = 1;
+
+    // 每日 1 月冬季預測天氣資料（東京市區 / 舞濱 / 鎌倉江之島 / 輕井澤）
+    const dayWeatherData = {
+      1: { day: "D1 1/9", date: "2027-01-09", lat: 35.7141, lon: 139.7741, city: "東京上野", icon: "🌤️", temp: "2° / 9°C", desc: "晴時多雲・乾冷", tip: "剛下飛機溫差較大，建議洋蔥式穿搭，攜帶圍巾與保濕乳液。", source: "歷年平均參考" },
+      2: { day: "D2 1/10", date: "2027-01-10", lat: 35.6812, lon: 139.7671, city: "東京", icon: "☀️", temp: "2° / 10°C", desc: "冬日晴朗・微風", tip: "白天陽光舒服，傍晚往晴空塔與有樂町時風偏涼，記得拉上防風外套。", source: "歷年平均參考" },
+      3: { day: "D3 1/11", date: "2027-01-11", lat: 35.6595, lon: 139.7005, city: "澀谷原宿", icon: "🌤️", temp: "3° / 10°C", desc: "多雲時晴", tip: "室內百貨暖氣強，建議內層穿薄長袖或發熱衣，方便穿脫。", source: "歷年平均參考" },
+      4: { day: "D4 1/12", date: "2027-01-12", lat: 35.6329, lon: 139.8804, city: "舞濱迪士尼", icon: "🌬️", temp: "2° / 8°C", desc: "晴朗・海風較強", tip: "迪士尼靠海入夜後體感溫度偏低，必備暖暖包、毛帽、手套與防風大衣！", source: "歷年平均參考" },
+      5: { day: "D5 1/13", date: "2027-01-13", lat: 35.3192, lon: 139.5467, city: "鎌倉江之島", icon: "☀️", temp: "3° / 11°C", desc: "晴天・海邊微風", tip: "江之島看夕陽時海風強勁，記得戴圍巾與保暖外套。", source: "歷年平均參考" },
+      6: { day: "D6 1/14", date: "2027-01-14", lat: 36.3484, lon: 138.6365, city: "輕井澤", icon: "❄️", temp: "-5° / 2°C", desc: "寒冷・可能飄雪", tip: "輕井澤氣溫在冰點上下！建議穿發熱衣＋厚羽絨外套＋防滑保暖靴。", source: "歷年平均參考" },
+      7: { day: "D7 1/15", date: "2027-01-15", lat: 36.3484, lon: 138.6365, city: "輕井澤/東京", icon: "🌨️", temp: "-4° / 3°C", desc: "乾冷・早晚結霜", tip: "清晨最冷，若提早回新宿可留意山區與市區約 7°C 的溫差變化。", source: "歷年平均參考" },
+      8: { day: "D8 1/16", date: "2027-01-16", lat: 35.6896, lon: 139.7006, city: "新宿池袋", icon: "☀️", temp: "2° / 9°C", desc: "晴朗乾燥", tip: "逛街行程多在室內，建議好走的球鞋並適時補充水分。", source: "歷年平均參考" },
+      9: { day: "D9 1/17", date: "2027-01-17", lat: 35.7720, lon: 140.3929, city: "成田/酒酒井", icon: "🌤️", temp: "1° / 8°C", desc: "晴時多雲・微涼", tip: "酒酒井 Outlet 為戶外空間，建議保留一件保暖外套在隨身包包裡。", source: "歷年平均參考" }
+    };
+
+    // WMO 天氣代碼轉換為圖示與中文描述
+    function parseWmoWeather(code) {
+      if (code === 0) return { icon: "☀️", desc: "晴朗萬里" };
+      if ([1, 2].includes(code)) return { icon: "🌤️", desc: "晴時多雲" };
+      if (code === 3) return { icon: "☁️", desc: "陰天多雲" };
+      if ([45, 48].includes(code)) return { icon: "🌫️", desc: "起霧・視線較差" };
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return { icon: "🌧️", desc: "有雨・請攜帶雨具" };
+      if ([71, 73, 75, 77, 85, 86].includes(code)) return { icon: "❄️", desc: "降雪・注意路面結冰防滑" };
+      if ([95, 96, 99].includes(code)) return { icon: "⛈️", desc: "雷雨・注意天氣變化" };
+      return { icon: "🌤️", desc: "多雲時晴" };
+    }
+
+    // 串接 Open-Meteo 免費氣象 API 抓取即時預報（支援出發前 16 天內自動更新）
+    async function fetchLiveWeatherForDay(dayNum) {
+      const w = dayWeatherData[dayNum];
+      if (!w || w.liveLoaded) return;
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${w.lat}&longitude=${w.lon}&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=16`;
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const json = await res.json();
+        const dates = json?.daily?.time || [];
+        const idx = dates.indexOf(w.date);
+
+        // 若目標日期在未來 16 天即時預報範圍內，即覆蓋為真實預報
+        if (idx !== -1) {
+          const minT = Math.round(json.daily.temperature_2m_min[idx]);
+          const maxT = Math.round(json.daily.temperature_2m_max[idx]);
+          const code = json.daily.weathercode[idx];
+          const parsed = parseWmoWeather(code);
+
+          w.icon = parsed.icon;
+          w.temp = `${minT}° / ${maxT}°C`;
+          w.desc = parsed.desc;
+          w.source = "Open-Meteo 即時預報";
+          w.liveLoaded = true;
+
+          // 如果目前正停留在該天，立即更新右上角 UI
+          if (window.currentActiveDay === dayNum) {
+            updateHeaderWeather(dayNum);
+          }
+        }
+      } catch (e) {
+        // 離線或 API 異常時自動保留歷年平均參考值
+      }
+    }
+
+    // 更新右上角天氣預測顯示
+    function updateHeaderWeather(dayNum) {
+      const w = dayWeatherData[dayNum] || dayWeatherData[1];
+      const iconEl = document.getElementById('header-weather-icon');
+      const tempEl = document.getElementById('header-weather-temp');
+      const dayEl = document.getElementById('header-weather-day');
+      if (iconEl) iconEl.innerText = w.icon;
+      if (tempEl) tempEl.innerText = w.temp;
+      if (dayEl) dayEl.innerText = `${w.day.split(' ')[0]} ${w.city}`;
+
+      // 背景非同步嘗試抓取即時預報
+      fetchLiveWeatherForDay(dayNum);
+    }
+
+    // 點擊右上角天氣膠囊彈出當日天氣與穿搭小建議
+    function openWeatherModal() {
+      const dayNum = window.currentActiveDay || 1;
+      const w = dayWeatherData[dayNum] || dayWeatherData[1];
+
+      document.getElementById('modal-tag').innerText = w.source || "冬季天氣預測（歷年參考）";
+      document.getElementById('modal-title').innerText = `${w.icon} ${w.day} ｜ ${w.city}`;
+
+      const bodyEl = document.getElementById('modal-body');
+      bodyEl.innerHTML = `
+        <div>
+          <span class="font-bold text-[#6A7B8E] block">預估氣溫：</span>
+          <span class="font-black text-base text-[#5B8DB8]">${w.temp}</span>
+        </div>
+        <div>
+          <span class="font-bold text-[#6A7B8E] block">天氣狀況：</span>
+          <span class="font-bold text-sm text-[#435366]">${w.desc}</span>
+        </div>
+        <div>
+          <span class="font-bold text-[#6A7B8E] block">🧥 穿搭與保暖建議：</span>
+          <span class="font-bold text-sm text-[#435366]">${w.tip}</span>
+        </div>
+        <div class="pt-1 border-t border-[#E6F1FA]">
+          <span class="text-[11px] font-bold text-[#6A7B8E]">📡 資料來源：${w.source}（出發前 16 天內開啟網頁會自動更新為最新即時預報）</span>
+        </div>
+      `;
+
+      document.getElementById('spot-modal').classList.remove('hidden');
+    }
+
+    // 每日專屬蠟筆手繪風小圖案 (D1~D9)
+    const dayCrayonIcons = {
+      // D1: Q版起飛小客機（奶油藍機翼＋小機窗＋白雲）
+      1: `<svg viewBox="0 0 64 64" class="w-16 h-16" filter="url(#crayon-stroke)">
+            <!-- 軟綿綿小雲朵 -->
+            <path d="M6 48 Q4 42 10 42 Q12 36 18 39 Q23 37 25 43 Q29 44 26 48 Z" fill="#FFFFFF" opacity="0.9"/>
+            <!-- Q版圓滾滾機身 (微朝右上起飛) -->
+            <g transform="rotate(-18 34 30)">
+              <path d="M12 32 Q12 22 26 22 L44 22 Q56 22 56 30 Q56 37 44 37 L20 37 Q12 37 12 32 Z" fill="#FFFDF7" stroke="#4A5B6E" stroke-width="2.4" stroke-linejoin="round"/>
+              <!-- 尾翼 (奶油藍) -->
+              <path d="M14 27 L9 14 L20 22 Z" fill="#6D9DC5" stroke="#4A5B6E" stroke-width="2.2" stroke-linejoin="round"/>
+              <!-- 下方機翼 (奶油藍) -->
+              <path d="M26 32 L18 46 L34 35 Z" fill="#92B8D8" stroke="#4A5B6E" stroke-width="2.2" stroke-linejoin="round"/>
+              <!-- 駕駛艙與可愛圓機窗 -->
+              <path d="M46 25 Q52 25 53 30 L46 30 Z" fill="#6D9DC5" stroke="#4A5B6E" stroke-width="1.6"/>
+              <circle cx="26" cy="29" r="2.2" fill="#E6F1FA" stroke="#4A5B6E" stroke-width="1.5"/>
+              <circle cx="33" cy="29" r="2.2" fill="#E6F1FA" stroke="#4A5B6E" stroke-width="1.5"/>
+              <circle cx="40" cy="29" r="2.2" fill="#E6F1FA" stroke="#4A5B6E" stroke-width="1.5"/>
+            </g>
+          </svg>`,
+      // D2: 淺草雷門燈籠
+      2: `<svg viewBox="0 0 64 64" class="w-16 h-16" filter="url(#crayon-stroke)">
+            <rect x="24" y="6" width="16" height="5" rx="2" fill="#4A5B6E"/>
+            <ellipse cx="32" cy="32" rx="18" ry="21" fill="#E36A5D" stroke="#4A5B6E" stroke-width="2.5"/>
+            <path d="M16 24 Q32 29 48 24 M14 32 Q32 37 50 32 M16 40 Q32 45 48 40" fill="none" stroke="#4A5B6E" stroke-width="1.6"/>
+            <circle cx="32" cy="32" r="9" fill="#FFFDF7" stroke="#4A5B6E" stroke-width="1.8"/>
+            <text x="32" y="36" text-anchor="middle" font-size="11" font-weight="900" fill="#4A5B6E">雷</text>
+            <rect x="24" y="52" width="16" height="5" rx="2" fill="#4A5B6E"/>
+          </svg>`,
+      // D3: 原宿 / 惠比壽燈籠
+      3: `<svg viewBox="0 0 64 64" class="w-16 h-16" filter="url(#crayon-stroke)">
+            <rect x="26" y="7" width="12" height="5" rx="2" fill="#4A5B6E"/>
+            <rect x="18" y="13" width="28" height="36" rx="12" fill="#F4C44E" stroke="#4A5B6E" stroke-width="2.5"/>
+            <path d="M18 22 Q32 26 46 22 M18 31 Q32 35 46 31 M18 40 Q32 44 46 40" fill="none" stroke="#C86D2D" stroke-width="1.8"/>
+            <rect x="26" y="49" width="12" height="5" rx="2" fill="#4A5B6E"/>
+            <path d="M32 54 L32 60" stroke="#E36A5D" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+      // D4: 迪士尼城堡
+      4: `<svg viewBox="0 0 64 64" class="w-16 h-16" filter="url(#crayon-stroke)">
+            <rect x="12" y="36" width="40" height="22" rx="2" fill="#FFFDF7" stroke="#4A5B6E" stroke-width="2.3"/>
+            <rect x="22" y="22" width="20" height="16" fill="#E6F1FA" stroke="#4A5B6E" stroke-width="2.2"/>
+            <polygon points="32,4 21,22 43,22" fill="#5B8DB8" stroke="#4A5B6E" stroke-width="2.3" stroke-linejoin="round"/>
+            <polygon points="15,20 9,36 21,36" fill="#F4C44E" stroke="#4A5B6E" stroke-width="2.1" stroke-linejoin="round"/>
+            <polygon points="49,20 43,36 55,36" fill="#F4C44E" stroke="#4A5B6E" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M26 58 Q32 44 38 58" fill="#5B8DB8" stroke="#4A5B6E" stroke-width="2"/>
+          </svg>`,
+      // D5: 江之電復古電車
+      5: `<svg viewBox="0 0 64 64" class="w-16 h-16" filter="url(#crayon-stroke)">
+            <rect x="10" y="16" width="44" height="32" rx="8" fill="#72AB95" stroke="#4A5B6E" stroke-width="2.5"/>
+            <rect x="10" y="34" width="44" height="14" rx="4" fill="#F4C44E" stroke="#4A5B6E" stroke-width="2.2"/>
+            <rect x="16" y="22" width="13" height="10" rx="2" fill="#E6F1FA" stroke="#4A5B6E" stroke-width="2"/>
+            <rect x="35" y="22" width="13" height="10" rx="2" fill="#E6F1FA" stroke="#4A5B6E" stroke-width="2"/>
+            <circle cx="20" cy="41" r="2.5" fill="#FFFDF7" stroke="#4A5B6E" stroke-width="1.6"/>
+            <circle cx="44" cy="41" r="2.5" fill="#FFFDF7" stroke="#4A5B6E" stroke-width="1.6"/>
+            <path d="M22 16 L32 8 L42 16" fill="none" stroke="#4A5B6E" stroke-width="2" stroke-linecap="round"/>
+          </svg>`,
+      // D6: 購物袋
+      6: `<svg viewBox="0 0 64 64" class="w-16 h-16" filter="url(#crayon-stroke)">
+            <path d="M22 22 C22 10 42 10 42 22" fill="none" stroke="#4A5B6E" stroke-width="2.6" stroke-linecap="round"/>
+            <polygon points="14,22 50,22 54,54 10,54" fill="#F4C44E" stroke="#4A5B6E" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M24 38 L32 30 L40 38 L32 46 Z" fill="#FFFDF7" stroke="#4A5B6E" stroke-width="2"/>
+            <circle cx="32" cy="38" r="2" fill="#5B8DB8"/>
+          </svg>`,
+      // D7: 下雪 / 雪花
+      7: `<svg viewBox="0 0 64 64" class="w-16 h-16" filter="url(#crayon-stroke)">
+            <line x1="32" y1="8" x2="32" y2="56" stroke="#5B8DB8" stroke-width="3" stroke-linecap="round"/>
+            <line x1="11" y1="20" x2="53" y2="44" stroke="#5B8DB8" stroke-width="3" stroke-linecap="round"/>
+            <line x1="53" y1="20" x2="11" y2="44" stroke="#5B8DB8" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="5" fill="#FFFDF7" stroke="#4A5B6E" stroke-width="2"/>
+            <circle cx="32" cy="10" r="2.5" fill="#FFFDF7" stroke="#5B8DB8" stroke-width="1.5"/>
+            <circle cx="32" cy="54" r="2.5" fill="#FFFDF7" stroke="#5B8DB8" stroke-width="1.5"/>
+            <circle cx="13" cy="21" r="2.5" fill="#FFFDF7" stroke="#5B8DB8" stroke-width="1.5"/>
+            <circle cx="51" cy="43" r="2.5" fill="#FFFDF7" stroke="#5B8DB8" stroke-width="1.5"/>
+            <circle cx="51" cy="21" r="2.5" fill="#FFFDF7" stroke="#5B8DB8" stroke-width="1.5"/>
+            <circle cx="13" cy="43" r="2.5" fill="#FFFDF7" stroke="#5B8DB8" stroke-width="1.5"/>
+          </svg>`,
+      // D8: 池袋奶油藍燈籠
+      8: `<svg viewBox="0 0 64 64" class="w-16 h-16" filter="url(#crayon-stroke)">
+            <rect x="25" y="7" width="14" height="5" rx="2" fill="#4A5B6E"/>
+            <ellipse cx="32" cy="32" rx="16" ry="20" fill="#92B8D8" stroke="#4A5B6E" stroke-width="2.5"/>
+            <path d="M18 24 Q32 28 46 24 M16 32 Q32 36 48 32 M18 40 Q32 44 46 40" fill="none" stroke="#4A5B6E" stroke-width="1.6"/>
+            <circle cx="32" cy="32" r="8" fill="#FFFDF7" stroke="#4A5B6E" stroke-width="1.8"/>
+            <text x="32" y="36" text-anchor="middle" font-size="10" font-weight="900" fill="#4A5B6E">池</text>
+            <rect x="25" y="51" width="14" height="5" rx="2" fill="#4A5B6E"/>
+          </svg>`,
+      // D9: Q版返台小客機（奶油黃機翼＋小機窗＋小雲朵）
+      9: `<svg viewBox="0 0 64 64" class="w-16 h-16" filter="url(#crayon-stroke)">
+            <!-- 軟綿綿小雲朵 -->
+            <path d="M38 48 Q36 42 42 42 Q44 36 50 39 Q55 37 57 43 Q61 44 58 48 Z" fill="#FFFFFF" opacity="0.9"/>
+            <!-- Q版圓滾滾機身 (微朝左上返航) -->
+            <g transform="translate(64, 0) scale(-1, 1) rotate(-18 34 30)">
+              <path d="M12 32 Q12 22 26 22 L44 22 Q56 22 56 30 Q56 37 44 37 L20 37 Q12 37 12 32 Z" fill="#FFFDF7" stroke="#4A5B6E" stroke-width="2.4" stroke-linejoin="round"/>
+              <!-- 尾翼 (奶油黃) -->
+              <path d="M14 27 L9 14 L20 22 Z" fill="#F4C44E" stroke="#4A5B6E" stroke-width="2.2" stroke-linejoin="round"/>
+              <!-- 下方機翼 (奶油黃) -->
+              <path d="M26 32 L18 46 L34 35 Z" fill="#F9E8B2" stroke="#4A5B6E" stroke-width="2.2" stroke-linejoin="round"/>
+              <!-- 駕駛艙與可愛圓機窗 -->
+              <path d="M46 25 Q52 25 53 30 L46 30 Z" fill="#F4C44E" stroke="#4A5B6E" stroke-width="1.6"/>
+              <circle cx="26" cy="29" r="2.2" fill="#FFFDF7" stroke="#4A5B6E" stroke-width="1.5"/>
+              <circle cx="33" cy="29" r="2.2" fill="#FFFDF7" stroke="#4A5B6E" stroke-width="1.5"/>
+              <circle cx="40" cy="29" r="2.2" fill="#FFFDF7" stroke="#4A5B6E" stroke-width="1.5"/>
+            </g>
+          </svg>`
+    };
 
     // 自訂備忘錄資料結構 (預設讀取 localStorage 作為離線備援)
     window.customMemos = JSON.parse(localStorage.getItem('tokyo_trip_memos') || '{}');
@@ -1567,6 +1854,11 @@
       if (data) {
         document.getElementById('day-title').innerText = data.title;
         document.getElementById('day-tag').innerText = data.tag;
+        updateHeaderWeather(dayNum);
+        const iconContainer = document.getElementById('day-crayon-icon');
+        if (iconContainer) {
+          iconContainer.innerHTML = dayCrayonIcons[dayNum] || '';
+        }
 
         const spotsContainer = document.getElementById('day-spots');
         spotsContainer.innerHTML = '';
